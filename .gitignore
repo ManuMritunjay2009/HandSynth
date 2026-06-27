@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+profiles/
+uploads/
+outputs/
+*.pdf
+*.jpg
+*.jpeg
+*.png
+!assets/backgrounds/.gitkeep
+!assets/prompts/.gitkeep
+.DS_Store
+Project_Init.md

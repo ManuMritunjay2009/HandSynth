@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Train — HandSynth{% endblock %}
+{% block content %}
+<section class="form-section">
+  <h1>Train a New Profile</h1>
+  <ol class="instructions">
+    <li>Download and print the <a href="{{ url_for('static', filename='prompt_sheet.pdf') if False else '#' }}" id="sheet-link">prompt sheet</a>.</li>
+    <li>Write the text exactly as shown — <strong>block print, not cursive</strong>.</li>
+    <li>Fill in all 3 sample rows (write the same lines 3 times).</li>
+    <li>Photograph the sheet under good, even lighting. Upload 3 photos (one per sample row, or 1 full-page photo per attempt).</li>
+  </ol>
+
+  {% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" enctype="multipart/form-data" class="upload-form">
+    <div class="field">
+      <label for="profile_name">Profile name</label>
+      <input type="text" id="profile_name" name="profile_name" placeholder="e.g. Alice" required maxlength="60" />
+    </div>
+
+    <div class="field">
+      <label>Handwriting samples <span class="hint">(2–3 photos, JPG or PNG)</span></label>
+      <input type="file" name="samples" multiple accept=".jpg,.jpeg,.png,.heic,.webp" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Start Training</button>
+  </form>
+</section>
+
+<script>
+  // Generate prompt sheet link dynamically
+  document.getElementById('sheet-link').href = '/generate-prompt-sheet';
+</script>
+{% endblock %}

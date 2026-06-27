@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}HandSynth — Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>HandSynth</h1>
+  <p class="subtitle">Transform any document into your own handwriting.</p>
+  <div class="cta-row">
+    <a href="{{ url_for('train') }}" class="btn btn-primary">Train a new profile</a>
+    <a href="{{ url_for('generate') }}" class="btn btn-secondary">Generate handwritten PDF</a>
+  </div>
+</section>
+
+{% if profiles %}
+<section class="profiles-section">
+  <h2>Your Profiles</h2>
+  <table class="profiles-table">
+    <thead>
+      <tr><th>Name</th><th>Characters</th><th>Samples</th><th>Created</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for p in profiles %}
+      <tr>
+        <td><strong>{{ p.profile_name }}</strong></td>
+        <td>{{ p.char_count }}</td>
+        <td>{{ p.sample_count }}</td>
+        <td>{{ p.created_at[:10] if p.created_at else '—' }}</td>
+        <td>
+          <a href="{{ url_for('generate') }}?profile_id={{ p.profile_id }}" class="btn btn-sm">Use</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<section class="empty-state">
+  <p>No profiles yet. <a href="{{ url_for('train') }}">Train your first profile</a> to get started.</p>
+</section>
+{% endif %}
+{% endblock %}

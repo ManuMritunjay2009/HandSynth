@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Job Status — HandSynth{% endblock %}
+{% block content %}
+<section class="status-section">
+  <h1>
+    {% if job %}
+      {{ 'Training' if job.job_type == 'train' else 'Generating' }}…
+    {% else %}
+      Job Status
+    {% endif %}
+  </h1>
+
+  {% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+  <p><a href="{{ url_for('index') }}">Back to home</a></p>
+
+  {% elif job %}
+  <div id="status-box">
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progress-bar" style="width: {{ job.progress }}%"></div>
+    </div>
+    <p id="status-msg">{{ job.message or 'Starting…' }}</p>
+    <p id="status-label" class="status-label status-{{ job.status }}">{{ job.status }}</p>
+
+    {% if job.status == 'error' %}
+    <div class="alert alert-error" id="error-box">{{ job.error }}</div>
+    <p><a href="{{ url_for('index') }}">Back to home</a></p>
+    {% endif %}
+
+    {% if job.status == 'done' %}
+    <p><a href="{{ url_for('download', job_id=job.job_id) }}" class="btn btn-primary">Download PDF</a></p>
+    {% endif %}
+  </div>
+
+  <script>
+    (function() {
+      const JOB_ID = {{ job.job_id | tojson }};
+      const DONE_STATUSES = ['done', 'error'];
+
+      function poll() {
+        fetch('/api/status/' + JOB_ID)
+          .then(r => r.json())
+          .then(data => {
+            document.getElementById('progress-bar').style.width = data.progress + '%';
+            document.getElementById('status-msg').textContent = data.message || '';
+            const label = document.getElementById('status-label');
+            label.textContent = data.status;
+            label.className = 'status-label status-' + data.status;
+
+            if (data.status === 'done' && data.result_url) {
+              window.location.href = data.result_url;
+              return;
+            }
+            if (data.status === 'error') {
+              const eb = document.getElementById('error-box');
+              if (!eb) {
+                const div = document.createElement('div');
+                div.className = 'alert alert-error';
+                div.id = 'error-box';
+                div.textContent = data.error || 'Unknown error';
+                document.getElementById('status-box').appendChild(div);
+              } else {
+                eb.textContent = data.error || 'Unknown error';
+              }
+              return;
+            }
+            if (!DONE_STATUSES.includes(data.status)) {
+              setTimeout(poll, 2000);
+            }
+          })
+          .catch(() => setTimeout(poll, 3000));
+      }
+
+      // Only start polling if not already done
+      if (!DONE_STATUSES.includes({{ job.status | tojson }})) {
+        setTimeout(poll, 1500);
+      }
+    })();
+  </script>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}HandSynth{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="{{ url_for('index') }}" class="brand">HandSynth</a>
+      <span class="nav-links">
+        <a href="{{ url_for('train') }}">Train</a>
+        <a href="{{ url_for('generate') }}">Generate</a>
+      </span>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>HandSynth MVP &mdash; local, offline, private.</p>
+  </footer>
+</body>
+</html>
